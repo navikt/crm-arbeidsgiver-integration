@@ -6,8 +6,8 @@
  *
  * Members get a mix of statuses so Dynamic Forms visibility rules can be tested
  * against Campaign_type__c and Status__c. The first members of the first
- * Bedriftsundersokelse campaign get the respondent keys from the SurveyXact
- * sample export, so the sync can be run against the sample CSV afterwards.
+ * Bedriftsundersokelse campaign get the respondent keys in sampleKeys, so the
+ * sync can be run against a CSV with the same keys afterwards.
  *
  * Re-runnable: existing records with the TEST_MARKER prefix are deleted first.
  *
@@ -22,15 +22,15 @@ final String CAMPAIGN_TYPE_OTHER = 'Sommerjobbkampanje';
 final String STATUS_COMPLETED = 'Gjennomført';
 final String STATUS_NOT_COMPLETED = 'Ikke gjennomført';
 
-// Keys from the SurveyXact sample export. Assigned to the first members of the
-// first Bedriftsundersokelse campaign so TAG_SurveyXactDatasetSync can be run
-// against the sample CSV afterwards. Each key is used once, otherwise one
+// Fictitious respondent keys. Assigned to the first members of the first
+// Bedriftsundersokelse campaign so TAG_SurveyXactDatasetSync can be run against
+// a CSV with the same keys afterwards. Each key is used once, otherwise one
 // respondent's answers would be written to several members.
 List<String> sampleKeys = new List<String>{
-    'YDA14CFYEASS', // gjennomfort - far svar
-    'AGAPAV8Z7SSF', // gjennomfort - far svar
-    '9ZA64GHDGTS9', // ikke gjennomfort - skal ikke rores
-    'RDD24YHD7AUE' // ikke gjennomfort - skal ikke rores
+    'SAMPLEKEY001', // gjennomfort - far svar
+    'SAMPLEKEY002', // gjennomfort - far svar
+    'SAMPLEKEY003', // ikke gjennomfort - skal ikke rores
+    'SAMPLEKEY004' // ikke gjennomfort - skal ikke rores
 };
 
 // ---------------------------------------------------------------- cleanup
