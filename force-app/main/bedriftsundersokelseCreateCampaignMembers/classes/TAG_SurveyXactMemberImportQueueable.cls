@@ -51,20 +51,20 @@ public with sharing class TAG_SurveyXactMemberImportQueueable implements Queueab
 
         try {
             String csv = TAG_SurveyXactRegionCalloutService.getRegionDataset(config, region);
-            List<String> skipReasons = new List<String>();
+            List<String> warnings = new List<String>();
             TAG_SurveyXactMemberImportService.ImportResult result = TAG_SurveyXactMemberImportService.importFromCsv(
                 csv,
                 campaignYear,
                 updateExisting,
-                skipReasons
+                warnings
             );
 
-            for (String reason : skipReasons) {
+            for (String warning : warnings) {
                 logger.logMessage(
                     LoggerUtility.LogLevel.Warning,
                     '',
                     region,
-                    'SurveyXact member import skipped respondent. ' + reason,
+                    'SurveyXact member import: ' + warning,
                     null,
                     null,
                     CRM_ApplicationDomain.Domain.POAB

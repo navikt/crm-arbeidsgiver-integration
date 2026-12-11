@@ -1,6 +1,7 @@
 /**
- * Parses the SurveyXact dataset export and picks out the two columns the import
- * needs: respondent key and organisation number.
+ * Parses the SurveyXact dataset export and picks out the columns the import
+ * needs: respondent key, organisation number, and the municipality number and
+ * postal code of the postal address.
  *
  * The export has around 295 columns. Keeping all of them would use roughly ten
  * times more heap than necessary, so the rest is discarded.
@@ -9,14 +10,20 @@ public with sharing class TAG_SurveyXactMemberImportParser {
     public static final String DEFAULT_DELIMITER = ';';
     public static final String KEY_COLUMN = 'respnokk';
     public static final String ORG_NUMBER_COLUMN = 'bedrnr';
+    public static final String MUNICIPALITY_COLUMN = 'kommu_f';
+    public static final String POSTAL_CODE_COLUMN = 'postnr_f';
 
     public class Respondent {
         public String externalKey;
         public String organizationNumber;
+        public String municipalityNumber;
+        public String postalCode;
 
-        public Respondent(String externalKey, String organizationNumber) {
+        public Respondent(String externalKey, String organizationNumber, String municipalityNumber, String postalCode) {
             this.externalKey = externalKey;
             this.organizationNumber = organizationNumber;
+            this.municipalityNumber = municipalityNumber;
+            this.postalCode = postalCode;
         }
     }
 
@@ -34,19 +41,34 @@ public with sharing class TAG_SurveyXactMemberImportParser {
         List<String> headers = table[0];
         Integer keyIdx = indexOfHeader(headers, KEY_COLUMN);
         Integer orgIdx = indexOfHeader(headers, ORG_NUMBER_COLUMN);
+        Integer municipalityIdx = indexOfHeader(headers, MUNICIPALITY_COLUMN);
+        Integer postalCodeIdx = indexOfHeader(headers, POSTAL_CODE_COLUMN);
 
         for (Integer r = 1; r < table.size(); r++) {
             List<String> cols = table[r];
             if (isEmptyRow(cols)) {
                 continue;
             }
-            result.add(new Respondent(valueAt(cols, keyIdx), valueAt(cols, orgIdx)));
+            result.add(
+                new Respondent(
+                    valueAt(cols, keyIdx),
+                    valueAt(cols, orgIdx),
+                    fourDigitCode(valueAt(cols, municipalityIdx)),
+                    fourDigitCode(valueAt(cols, postalCodeIdx))
+                )
+            );
         }
         return result;
     }
 
     private static String valueAt(List<String> cols, Integer index) {
         return index >= 0 && index < cols.size() ? cols[index] : null;
+    }
+
+    // Unquoted numeric columns can lose leading zeros in the export (0301 -> 301).
+    private static String fourDigitCode(String value) {
+        String trimmed = value == null ? '' : value.trim();
+        return trimmed.isNumeric() ? trimmed.leftPad(4, '0') : null;
     }
 
     private static Integer indexOfHeader(List<String> headers, String name) {
